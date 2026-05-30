@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grupo 7 · Caso 2 — Portafolio con Proyectos</title>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --surface: #111827;
+      --card: #1a2234;
+      --accent: #6366f1;
+      --accent2: #22d3ee;
+      --accent3: #a78bfa;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --radius: 16px;
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* Fondo decorativo */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 20%, rgba(99, 102, 241, 0.15), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(34, 211, 238, 0.1), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .deck {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 3rem 5rem;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(40px);
+      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    .slide.prev {
+      transform: translateX(-40px);
+    }
+
+    /* Tipografía */
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.15;
+      background: linear-gradient(135deg, var(--text) 30%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+    }
+
+    h2 span {
+      color: var(--accent2);
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      color: var(--accent3);
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+
+    p, li {
+      font-size: 1.15rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    ul { list-style: none; padding: 0; }
+    ul li {
+      padding: 0.5rem 0 0.5rem 1.75rem;
+      position: relative;
+    }
+    ul li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent2);
+      font-weight: bold;
+    }
+
+    .subtitle {
+      font-size: 1.35rem;
+      color: var(--muted);
+      margin-top: 1rem;
+      max-width: 700px;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .badge {
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: var(--accent3);
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+      margin-top: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    .card.highlight {
+      border-color: rgba(99, 102, 241, 0.5);
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.15);
+    }
+
+    .card h4 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .card p { font-size: 0.95rem; }
+
+    .card .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+      font-weight: 700;
+    }
+
+    .tag-ssg { background: rgba(52, 211, 153, 0.2); color: var(--success); }
+    .tag-ssr { background: rgba(248, 113, 113, 0.2); color: var(--danger); }
+    .tag-isr { background: rgba(99, 102, 241, 0.25); color: var(--accent3); }
+
+    /* Código */
+    pre {
+      background: #0d1117;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      margin-top: 1rem;
+    }
+
+    code { font-family: var(--mono); }
+
+    .kw { color: #ff7b72; }
+    .fn { color: #d2a8ff; }
+    .str { color: #a5d6ff; }
+    .cm { color: #8b949e; font-style: italic; }
+    .num { color: #79c0ff; }
+    .type { color: #ffa657; }
+
+    /* Tabla comparativa */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    th {
+      color: var(--accent2);
+      font-weight: 600;
+      background: rgba(34, 211, 238, 0.05);
+    }
+
+    td { color: var(--muted); }
+    .yes { color: var(--success); font-weight: 700; }
+    .no { color: var(--danger); }
+    .partial { color: var(--warning); }
+
+    /* Diagrama flujo */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin: 1.5rem 0;
+      justify-content: center;
+    }
+
+    .flow-box {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.9rem;
+      text-align: center;
+      min-width: 120px;
+    }
+
+    .flow-box.accent {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .flow-arrow {
+      color: var(--accent2);
+      font-size: 1.5rem;
+    }
+
+    /* Answer box */
+    .answer {
+      background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(34,211,238,0.08));
+      border-left: 4px solid var(--accent2);
+      border-radius: 0 12px 12px 0;
+      padding: 1.25rem 1.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .answer strong {
+      color: var(--accent2);
+      font-size: 1.2rem;
+    }
+
+    .answer p { margin-top: 0.5rem; }
+
+    /* Controles */
+    .controls {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(17, 24, 39, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 999px;
+      padding: 0.6rem 1.25rem;
+      z-index: 100;
+    }
+
+    .controls button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .controls button:hover {
+      transform: scale(1.08);
+      background: #818cf8;
+    }
+
+    .controls button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .progress {
+      color: var(--muted);
+      font-size: 0.85rem;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.4s ease;
+      z-index: 100;
+    }
+
+    .hint {
+      position: fixed;
+      top: 1rem;
+      right: 1.5rem;
+      font-size: 0.75rem;
+      color: rgba(148, 163, 184, 0.6);
+      z-index: 100;
+    }
+
+    .emoji-big {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .slide { padding: 2rem 1.5rem; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        height: auto;
+        min-height: 100vh;
+      }
+      .controls, .hint, .progress-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<p class="hint">← → o Espacio · F pantalla completa</p>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: Portada -->
+  <section class="slide active" data-slide="1">
+    <p class="badge" style="width:fit-content;margin-bottom:1.5rem;">Grupo 7 · Caso 2</p>
+    <h1>Portafolio personal<br>con proyectos</h1>
+    <p class="subtitle">
+      Estrategia de renderizado y rutas dinámicas en Next.js para un desarrollador
+      que actualiza su portafolio <strong style="color:var(--accent2)">una vez al mes</strong>.
+    </p>
+    <div class="badge-row">
+      <span class="badge">Next.js</span>
+      <span class="badge">ISR</span>
+      <span class="badge">Rutas dinámicas</span>
+      <span class="badge">generateStaticParams</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: Contexto -->
+  <section class="slide" data-slide="2">
+    <h3>Contexto del caso</h3>
+    <h2>¿Qué problema resolvemos?</h2>
+    <div class="grid-2">
+      <div>
+        <ul>
+          <li>Un desarrollador necesita mostrar sus <strong style="color:var(--text)">proyectos</strong> en su portafolio.</li>
+          <li>Cada proyecto tiene su propia página con detalles (descripción, stack, demo, repo).</li>
+          <li>Los proyectos se actualizan <strong style="color:var(--warning)">solo 1 vez al mes</strong>.</li>
+          <li>Necesita buen SEO, carga rápida y bajo costo de servidor.</li>
+        </ul>
+      </div>
+      <div class="card highlight">
+        <h4>📁 Estructura esperada</h4>
+        <pre><code><span class="cm">/proyectos</span>          <span class="cm">→ lista de proyectos</span>
+<span class="cm">/proyectos/ecommerce-app</span>  <span class="cm">→ detalle</span>
+<span class="cm">/proyectos/chat-bot</span>       <span class="cm">→ detalle</span>
+<span class="cm">/proyectos/dashboard</span>      <span class="cm">→ detalle</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: Pregunta 1 -->
+  <section class="slide" data-slide="3">
+    <h3>Pregunta 1</h3>
+    <h2>¿SSG, SSR o <span>ISR</span>?</h2>
+    <div class="grid-3">
+      <div class="card">
+        <span class="tag tag-ssg">SSG</span>
+        <h4>Static Site Generation</h4>
+        <p>HTML generado en <strong>build time</strong>. Rápido, pero hay que re-desplegar para cada cambio.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-ssr">SSR</span>
+        <h4>Server-Side Rendering</h4>
+        <p>HTML generado en <strong>cada request</strong>. Siempre fresco, pero más lento y costoso.</p>
+      </div>
+      <div class="card highlight">
+        <span class="tag tag-isr">ISR ✓</span>
+        <h4>Incremental Static Regeneration</h4>
+        <p>HTML estático + <strong>revalidación periódica</strong>. Lo mejor de ambos mundos.</p>
+      </div>
+    </div>
+    <div class="answer">
+      <strong>Respuesta: ISR (Incremental Static Regeneration)</strong>
+      <p>Los proyectos cambian mensualmente, no en tiempo real. ISR sirve páginas estáticas desde CDN (rápido y barato) y las regenera en segundo plano cada X segundos — ideal para contenido que se actualiza poco.</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: Comparativa -->
+  <section class="slide" data-slide="4">
+    <h3>Comparativa</h3>
+    <h2>¿Por qué no SSG puro ni SSR?</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Criterio</th>
+          <th>SSG</th>
+          <th>SSR</th>
+          <th>ISR ✓</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Velocidad de carga</td>
+          <td class="yes">Excelente</td>
+          <td class="partial">Media</td>
+          <td class="yes">Excelente</td>
+        </tr>
+        <tr>
+          <td>Contenido actualizado sin redeploy</td>
+          <td class="no">No</td>
+          <td class="yes">Sí</td>
+          <td class="yes">Sí</td>
+        </tr>
+        <tr>
+          <td>Costo de servidor</td>
+          <td class="yes">Mínimo</td>
+          <td class="no">Alto</td>
+          <td class="yes">Bajo</td>
+        </tr>
+        <tr>
+          <td>SEO</td>
+          <td class="yes">Óptimo</td>
+          <td class="yes">Óptimo</td>
+          <td class="yes">Óptimo</td>
+        </tr>
+        <tr>
+          <td>Adecuado para updates mensuales</td>
+          <td class="partial">Requiere rebuild</td>
+          <td class="no">Excesivo</td>
+          <td class="yes">Perfecto</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SLIDE 5: ISR flujo -->
+  <section class="slide" data-slide="5">
+    <h3>¿Cómo funciona ISR?</h3>
+    <h2>Flujo de regeneración incremental</h2>
+    <div class="flow">
+      <div class="flow-box">👤 Usuario visita<br><code>/proyectos/chat-bot</code></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box accent">CDN sirve<br>HTML cacheado</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">¿Pasó el tiempo<br>de revalidación?</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box accent">Regenera en<br>segundo plano</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h4>⏱ Revalidación mensual</h4>
+        <pre><code><span class="cm">// App Router — revalidar cada 30 días</span>
+<span class="kw">export const</span> <span class="fn">revalidate</span> = <span class="num">2592000</span>;
+<span class="cm">// 30 × 24 × 60 × 60 segundos</span></code></pre>
+      </div>
+      <div class="card">
+        <h4>⚡ Revalidación bajo demanda</h4>
+        <pre><code><span class="cm">// Cuando el dev sube un proyecto nuevo</span>
+<span class="kw">import</span> { revalidatePath } <span class="kw">from</span> <span class="str">'next/cache'</span>;
+
+<span class="fn">revalidatePath</span>(<span class="str">'/proyectos'</span>);
+<span class="fn">revalidatePath</span>(<span class="str">'/proyectos/nuevo-proyecto'</span>);</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: Pregunta 2 -->
+  <section class="slide" data-slide="6">
+    <h3>Pregunta 2</h3>
+    <h2>Rutas dinámicas para cada proyecto</h2>
+    <p style="margin-bottom:1rem;">Usamos un segmento dinámico <code>[slug]</code> porque cada proyecto tiene URL única pero comparte la misma plantilla.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h4>📂 Estructura de archivos (App Router)</h4>
+        <pre><code>app/
+├── proyectos/
+│   ├── page.tsx          <span class="cm">← lista</span>
+│   └── [slug]/
+│       └── page.tsx      <span class="cm">← detalle</span>
+└── lib/
+    └── proyectos.ts      <span class="cm">← datos</span></code></pre>
+      </div>
+      <div class="card highlight">
+        <h4>🔗 URLs generadas</h4>
+        <ul style="margin-top:0.5rem;">
+          <li><code>/proyectos</code> → todos los proyectos</li>
+          <li><code>/proyectos/ecommerce-app</code></li>
+          <li><code>/proyectos/portfolio-v2</code></li>
+          <li><code>/proyectos/api-rest-node</code></li>
+        </ul>
+        <p style="margin-top:1rem;font-size:0.9rem;">El <code>slug</code> identifica cada proyecto de forma legible y amigable para SEO.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: Ejemplo código App Router -->
+  <section class="slide" data-slide="7">
+    <h3>Implementación</h3>
+    <h2>Ejemplo con App Router (Next.js 14+)</h2>
+    <pre><code><span class="cm">// app/proyectos/[slug]/page.tsx</span>
+<span class="kw">import</span> { getProyecto, getProyectos } <span class="kw">from</span> <span class="str">'@/lib/proyectos'</span>;
+<span class="kw">import</span> { notFound } <span class="kw">from</span> <span class="str">'next/navigation'</span>;
+
+<span class="kw">export const</span> <span class="fn">revalidate</span> = <span class="num">2592000</span>; <span class="cm">// 30 días — ISR</span>
+
+<span class="cm">// Pre-genera rutas conocidas en build time</span>
+<span class="kw">export async function</span> <span class="fn">generateStaticParams</span>() {
+  <span class="kw">const</span> proyectos = <span class="kw">await</span> <span class="fn">getProyectos</span>();
+  <span class="kw">return</span> proyectos.<span class="fn">map</span>((p) => ({ slug: p.slug }));
+}
+
+<span class="kw">export default async function</span> <span class="fn">ProyectoPage</span>({ params }: { params: { slug: <span class="type">string</span> } }) {
+  <span class="kw">const</span> proyecto = <span class="kw">await</span> <span class="fn">getProyecto</span>(params.slug);
+  <span class="kw">if</span> (!proyecto) <span class="fn">notFound</span>();
+
+  <span class="kw">return</span> (
+    &lt;<span class="type">article</span>&gt;
+      &lt;<span class="type">h1</span>&gt;{proyecto.titulo}&lt;/<span class="type">h1</span>&gt;
+      &lt;<span class="type">p</span>&gt;{proyecto.descripcion}&lt;/<span class="type">p</span>&gt;
+      &lt;<span class="type">ul</span>&gt;{proyecto.stack.<span class="fn">map</span>(t =&gt; &lt;<span class="type">li</span> key={t}&gt;{t}&lt;/<span class="type">li</span>&gt;)}&lt;/<span class="type">ul</span>&gt;
+    &lt;/<span class="type">article</span>&gt;
+  );
+}</code></pre>
+  </section>
+
+  <!-- SLIDE 8: Pages Router equivalente -->
+  <section class="slide" data-slide="8">
+    <h3>Equivalente Pages Router</h3>
+    <h2>getStaticPaths + getStaticProps</h2>
+    <pre><code><span class="cm">// pages/proyectos/[slug].tsx</span>
+<span class="kw">export async function</span> <span class="fn">getStaticPaths</span>() {
+  <span class="kw">const</span> proyectos = <span class="kw">await</span> <span class="fn">getProyectos</span>();
+  <span class="kw">const</span> paths = proyectos.<span class="fn">map</span>(p =&gt; ({
+    params: { slug: p.slug }
+  }));
+  <span class="kw">return</span> { paths, fallback: <span class="str">'blocking'</span> };
+  <span class="cm">// fallback: 'blocking' → ISR para slugs nuevos</span>
+}
+
+<span class="kw">export async function</span> <span class="fn">getStaticProps</span>({ params }) {
+  <span class="kw">const</span> proyecto = <span class="kw">await</span> <span class="fn">getProyecto</span>(params.slug);
+  <span class="kw">if</span> (!proyecto) <span class="kw">return</span> { notFound: <span class="kw">true</span> };
+
+  <span class="kw">return</span> {
+    props: { proyecto },
+    revalidate: <span class="num">2592000</span>, <span class="cm">// ISR: revalidar cada 30 días</span>
+  };
+}</code></pre>
+    <div class="answer" style="margin-top:1rem;">
+      <strong>¿Por qué rutas dinámicas?</strong>
+      <p>Un solo componente reutilizable para N proyectos. Escalable, mantenible y con URLs semánticas. Sin crear un archivo .html por cada proyecto manualmente.</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: Pregunta 3 -->
+  <section class="slide" data-slide="9">
+    <h3>Pregunta 3</h3>
+    <h2>Beneficios de generateStaticParams / getStaticProps</h2>
+    <div class="grid-2">
+      <div>
+        <ul>
+          <li><strong style="color:var(--text)">Pre-renderizado en build:</strong> HTML listo antes de que llegue el usuario.</li>
+          <li><strong style="color:var(--text)">Rendimiento extremo:</strong> páginas servidas desde CDN, TTFB mínimo.</li>
+          <li><strong style="color:var(--text)">SEO optimizado:</strong> crawlers reciben HTML completo con meta tags.</li>
+          <li><strong style="color:var(--text)">Seguridad:</strong> lógica y tokens de API quedan en el servidor, no en el cliente.</li>
+          <li><strong style="color:var(--text)">Escalabilidad:</strong> agregar un proyecto = agregar datos, no código nuevo.</li>
+          <li><strong style="color:var(--text)">ISR integrado:</strong> revalidación automática sin redeploy completo.</li>
+        </ul>
+      </div>
+      <div class="card highlight">
+        <h4>📊 En números (ejemplo real)</h4>
+        <p style="margin:0.5rem 0;"><span class="yes">SSG/ISR:</span> ~50ms TTFB desde CDN</p>
+        <p style="margin:0.5rem 0;"><span class="no">SSR:</span> ~300–800ms por request al servidor</p>
+        <p style="margin:0.5rem 0;"><span class="yes">Build time:</span> 5 proyectos → 5 páginas pre-generadas</p>
+        <p style="margin:0.5rem 0;"><span class="yes">Nuevo proyecto:</span> fallback blocking lo genera automáticamente</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: Datos ejemplo -->
+  <section class="slide" data-slide="10">
+    <h3>Capa de datos</h3>
+    <h2>Ejemplo: fuente de proyectos</h2>
+    <div class="grid-2">
+      <div>
+        <pre><code><span class="cm">// lib/proyectos.ts</span>
+<span class="kw">export interface</span> <span class="type">Proyecto</span> {
+  slug: <span class="type">string</span>;
+  titulo: <span class="type">string</span>;
+  descripcion: <span class="type">string</span>;
+  stack: <span class="type">string</span>[];
+  demoUrl?: <span class="type">string</span>;
+  repoUrl?: <span class="type">string</span>;
+  imagen: <span class="type">string</span>;
+}
+
+<span class="kw">export async function</span> <span class="fn">getProyectos</span>(): <span class="type">Promise</span>&lt;<span class="type">Proyecto</span>[]&gt; {
+  <span class="cm">// Puede venir de CMS, JSON, o base de datos</span>
+  <span class="kw">return</span> <span class="fn">fetch</span>(<span class="str">'https://api.midominio.com/proyectos'</span>)
+    .<span class="fn">then</span>(r =&gt; r.<span class="fn">json</span>());
+}
+
+<span class="kw">export async function</span> <span class="fn">getProyecto</span>(slug: <span class="type">string</span>) {
+  <span class="kw">const</span> all = <span class="kw">await</span> <span class="fn">getProyectos</span>();
+  <span class="kw">return</span> all.<span class="fn">find</span>(p =&gt; p.slug === slug);
+}</code></pre>
+      </div>
+      <div class="card">
+        <h4>💡 Fuentes posibles</h4>
+        <ul>
+          <li>Archivo JSON en el repo</li>
+          <li>Headless CMS (Sanity, Contentful)</li>
+          <li>Markdown con gray-matter</li>
+          <li>Base de datos (Prisma + PostgreSQL)</li>
+        </ul>
+        <p style="margin-top:1rem;">Como solo se actualiza 1 vez al mes, cualquier fuente funciona bien con ISR.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: Resumen -->
+  <section class="slide" data-slide="11">
+    <h3>Resumen</h3>
+    <h2>Conclusiones del Grupo 7</h2>
+    <div class="grid-3">
+      <div class="card highlight">
+        <div class="emoji-big">⚡</div>
+        <h4>1. Renderizado</h4>
+        <p><strong style="color:var(--accent2)">ISR</strong> — estático + revalidación mensual. Rápido, barato y actualizado.</p>
+      </div>
+      <div class="card highlight">
+        <div class="emoji-big">🔗</div>
+        <h4>2. Rutas dinámicas</h4>
+        <p><code>[slug]</code> + <strong style="color:var(--accent2)">generateStaticParams</strong>. Una plantilla, infinitos proyectos.</p>
+      </div>
+      <div class="card highlight">
+        <div class="emoji-big">🏗</div>
+        <h4>3. Pre-renderizado</h4>
+        <p><strong style="color:var(--accent2)">getStaticProps / generateStaticParams</strong> → SEO, velocidad y seguridad.</p>
+      </div>
+    </div>
+    <div class="answer" style="margin-top:2rem;text-align:center;">
+      <strong>Regla de oro:</strong>
+      <p style="font-size:1.1rem;color:var(--text);">Contenido que cambia poco + necesidad de velocidad = <strong style="color:var(--accent2)">ISR con rutas dinámicas</strong></p>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: Cierre -->
+  <section class="slide" data-slide="12">
+    <div style="text-align:center;">
+      <p class="badge" style="margin:0 auto 1.5rem;">Grupo 7</p>
+      <h1 style="font-size:3rem;">¡Gracias!</h1>
+      <p class="subtitle" style="margin:1.5rem auto;">¿Preguntas sobre ISR, rutas dinámicas o Next.js?</p>
+      <div class="badge-row" style="justify-content:center;margin-top:2rem;">
+        <span class="badge">Caso 2 ✓</span>
+        <span class="badge">Portafolio personal</span>
+        <span class="badge">Next.js ISR</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="controls">
+  <button id="prevBtn" aria-label="Anterior">←</button>
+  <span class="progress" id="progress">1 / 12</span>
+  <button id="nextBtn" aria-label="Siguiente">→</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const progress = document.getElementById('progress');
+  const progressBar = document.getElementById('progressBar');
+
+  function goTo(index) {
+    if (index < 0 || index >= total) return;
+
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === index) s.classList.add('active');
+      else if (i < index) s.classList.add('prev');
+    });
+
+    current = index;
+    progress.textContent = `${current + 1} / ${total}`;
+    progressBar.style.width = `${((current + 1) / total) * 100}%`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      goTo(current + 1);
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      goTo(current - 1);
+    }
+    if (e.key === 'Home') goTo(0);
+    if (e.key === 'End') goTo(total - 1);
+    if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+  });
+
+  // Touch swipe
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) goTo(diff > 0 ? current + 1 : current - 1);
+  });
+
+  goTo(0);
+</script>
+
+</body>
+</html>
